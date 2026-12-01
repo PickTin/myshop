@@ -1,0 +1,21 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Відгуки{% endblock %}
+
+{% block content %}
+    <h1>Відгуки: {{ product.name }}</h1>
+
+    <ul>
+        {% for author, stars, text in reviews %}
+            <li>{{ author }} ({{ stars }}★): {{ text }}</li>
+        {% empty %}
+            <li>Про {{ product.name }} ще немає відгуків</li>
+        {% endfor %}
+    </ul>
+
+    <p>
+        <a href="{% url 'catalog:product_detail' product.id %}">
+            ← До товару
+        </a>
+    </p>
+{% endblock %}

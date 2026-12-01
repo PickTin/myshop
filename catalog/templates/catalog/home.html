@@ -1,0 +1,29 @@
+{% extends "catalog/base.html" %}
+{% load catalog_extras %}
+{% load static %}
+
+{% block title %}Інтернет-магазин{% endblock %}
+
+{% block content %}
+
+    <img src="{% static 'catalog/images/logo.png' %}" alt="MyShop Logo" width="200">
+
+    <h1>Welcome to the Catalog</h1>
+
+    <p>This is the home page of the catalog.</p>
+
+    <a href="{% url 'catalog:price_csv' %}">Download Prices</a>
+
+    <p>{{ categories|length|ukr_plural:"категорія,категорії,категорій" }}</p>
+
+    <ul>
+        {% for slug, name in categories.items %}
+            <li>
+                <a href="{% url 'catalog:category' category_slug=slug %}">
+                    {{ name }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ product.name }}</h1>
+
+    <p>Ціна: {{ product.price }}</p>
+
+    <div>
+        {{ product.description|safe }}
+    </div>
+
+    <a href="{% url 'catalog:product_reviews' product.id %}">
+        Відгуки
+    </a>
+{% endblock %}

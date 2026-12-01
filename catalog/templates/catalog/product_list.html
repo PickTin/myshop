@@ -1,0 +1,10 @@
+<h1>{{ title }}</h1>
+
+{% for p in products %}
+    <div>
+        {{ forloop.counter }}.
+        <a href="{% url 'catalog:product_detail' p.id %}">{{ p.name }}</a>
+    </div>
+{% empty %}
+    <p>Товарів поки немає</p>
+{% endfor %}

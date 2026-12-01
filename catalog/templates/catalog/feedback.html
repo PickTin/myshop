@@ -1,0 +1,21 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Зворотній зв'язок{% endblock %}
+
+{% block content %}
+
+    <h1>Зворотний зв'язок</h1>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form }}
+
+        <button>Надіслати</button>
+    </form>
+
+{% endblock %}
