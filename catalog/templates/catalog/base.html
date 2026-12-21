@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="uk">
@@ -12,9 +13,12 @@
 <body>
     <header>
         <nav>
-            <a href="{% url 'catalog:home' %}">Home</a> |
-            <a href="{% url 'catalog:about' %}">About</a> |
+            <a href="{% url 'catalog:home' %}">Home</a>
+            <a href="{% url 'catalog:products' %}">Products</a>
+            <a href="{% url 'catalog:about' %}">About</a>
+            <a href="{% url 'catalog:contacts' %}">Contacts</a>
             <a href="{% url 'catalog:feedback' %}">Feedback</a>
+            <a href="{% url 'catalog:checkout' %}">Checkout</a>
         </nav>
     </header>
 

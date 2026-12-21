@@ -1,8 +1,9 @@
+
 {% extends "catalog/base.html" %}
 {% load catalog_extras %}
 {% load static %}
 
-{% block title %}Інтернет-магазин{% endblock %}
+{% block title %}Marketplace{% endblock %}
 
 {% block content %}
 
@@ -14,15 +15,26 @@
 
     <a href="{% url 'catalog:price_csv' %}">Download Prices</a>
 
+    <p>
+        
+        Products: {{ products_count }}
+        In stock: {{ in_stock_count }}
+    </p>
+
+    <p>Cheapest: {{ cheapest.name }} - {{ cheapest.price }} uah</p>
+
+
     <p>{{ categories|length|ukr_plural:"категорія,категорії,категорій" }}</p>
 
     <ul>
-        {% for slug, name in categories.items %}
+        {% for category in categories %}
             <li>
-                <a href="{% url 'catalog:category' category_slug=slug %}">
-                    {{ name }}
+                <a href="{% url 'catalog:category' category_slug=category.slug %}">
+                    {{ category.name }}
                 </a>
             </li>
+        {% empty %}
+            <li>Категорій поки немає.</li>
         {% endfor %}
     </ul>
 

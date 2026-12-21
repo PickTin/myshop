@@ -1,17 +1,15 @@
-{% extends "catalog/base.html" %}
+<h1>{{product.name}}</h1>
 
-{% block title %}{{ product.name }}{% endblock %}
+{% if product.in_stock %}
+    <span>є в наявності</span>
+{% else %}
+    <span>є в наявності</span>
+{% endif %}
 
-{% block content %}
-    <h1>{{ product.name }}</h1>
 
-    <p>Ціна: {{ product.price }}</p>
+<p>Ціна: {{product.price}}</p>
+<div>
+    {{product.description|safe}}
+</div>
 
-    <div>
-        {{ product.description|safe }}
-    </div>
-
-    <a href="{% url 'catalog:product_reviews' product.id %}">
-        Відгуки
-    </a>
-{% endblock %}
+<a href="{% url 'catalog:product_reviews' product.id %}">Відгуки</a>

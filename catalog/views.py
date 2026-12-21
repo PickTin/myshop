@@ -7,6 +7,8 @@ from django.middleware.csrf import get_token
 from django.http import HttpResponse, JsonResponse, Http404
 from catalog.data import CATEGORIES, PRODUCTS
 from django.shortcuts import render
+from catalog.models import Category, Product, Review
+from .models import Product
 
 REVIEWS = {
     1: [
@@ -23,15 +25,19 @@ PROMO_CODES = {"BLK10": 10, "NEW05": 5}
 
 # Create your views here.
 def home(request):
-    categories = ""
+    in_stock = Product.objects.filter(in_stock=True)
+    context = {
+        "categories": Category.objects.all(),
+        "products_count": Product.objects.count(),
+        "in_stock_count": in_stock.count(),
+        "cheapest": Product.objects.order_by("price").first(),
 
-    for slug, name in CATEGORIES.items():
-        categories += f"<li><a href='/category/{slug}/'>{name}</a></li>"
+    }
 
     return render(
         request,
         "catalog/home.html",
-        {"categories": CATEGORIES}
+        context
     )
 
 def about(request):
@@ -48,12 +54,23 @@ def delivery(request):
     return HttpResponse(html)
 
 
-def product_list(request):
-    items = ""
-    for p in PRODUCTS:
-        items += f"<li>{p['name']} - {p['price']} uah</li>"
-    return HttpResponse(f"<h1>Catalog</h1><ul>{items}</ul>")
 
+def product_list(request):
+    q = request.GET.get("q", "").strip()
+
+    products = Product.objects.all()
+
+    if q:
+        products = products.filter(name__icontains=q)
+
+    return render(
+        request,
+        "catalog/product_list.html",
+        {
+            "products": products,
+            "q": q,
+        }
+    )
 
 def request_info(request):
     return HttpResponse(f"{request.method}, {request.path}, {request.get_full_path()}")

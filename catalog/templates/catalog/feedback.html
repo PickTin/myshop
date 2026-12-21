@@ -4,18 +4,35 @@
 
 {% block content %}
 
-    <h1>Зворотний зв'язок</h1>
+<h1>Зворотний зв'язок</h1>
 
-    {% if error %}
-        <p>{{ error }}</p>
-    {% endif %}
+{% if messages %}
+  {% for message in messages %}
+    <div style="color: green;">{{ message }}</div>
+  {% endfor %}
+{% endif %}
 
-    <form method="post">
-        {% csrf_token %}
 
-        {{ form }}
 
-        <button>Надіслати</button>
-    </form>
+<form method="post">
+  {% csrf_token %}
+  <div>
+    {{form.name.label_tag}}
+    {{form.name}}
+    {% for error in form.name.errors %}
+      <div style="color: red;">{{ error }}</div>
+    {% endfor %}
+  </div>
 
-{% endblock %}
+  <div>
+    {{form.message.label_tag}}
+    {{form.message}}
+    {% for error in form.message.errors %}
+      <div style="color: red;">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <button>Надіслати</button>
+</form>
+
+{% endblock  %}

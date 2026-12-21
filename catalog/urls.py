@@ -2,12 +2,16 @@
 from django.urls import include, path
 from . import views
 
+app_name="catalog"
+
 product_patterns = [
     path('', views.product_detail, name="product_detail"),
     path('reviews/', views.product_reviews, name="product_reviews"),
 ]
 
 urlpatterns = [
+    path('api/v1/', include('catalog.api_urls')),
+
     path('', views.home, name="home"),
     path('about/', views.about, name="about"),
     path('contacts/', views.contacts, name="contacts"),
