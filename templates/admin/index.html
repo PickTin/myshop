@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="quick-links">
+    <a href="{% url 'admin:catalog_product_add' %}">+ Новий товар</a>
+    <a href="{% url 'admin:catalog_product_changelist' %}?in_stock__exact=0">Немає в наявності</a>
+    <a href="{% url 'admin:catalog_review_changelist' %}">Відгуки</a>
+</div>
+{{ block.super }}
+{% endblock %}
+ 

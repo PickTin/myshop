@@ -1,0 +1,16 @@
+:root,
+html[data-theme="light"] {
+    --secondary: #2f7d4f;            /* шапка, заголовки блоків, кнопки */
+    --accent: #ffd166;               /* назва сайту в шапці */
+    --breadcrumbs-bg: #1f5637;
+    --breadcrumbs-fg: #cfe8d8;
+    --link-fg: #2f7d4f;
+    --link-hover-color: #1f5637;
+    --button-hover-bg: #1f5637;
+    --default-button-bg: #1f5637;
+}
+html[data-theme="dark"] {
+    --link-fg: #7dd3a0;
+    --link-hover-color: #a8e6c1;
+    --breadcrumbs-bg: #1f3328;
+}

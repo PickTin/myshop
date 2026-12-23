@@ -1,4 +1,3 @@
-
 {% extends "catalog/base.html" %}
 {% load catalog_extras %}
 {% load static %}
@@ -16,26 +15,34 @@
     <a href="{% url 'catalog:price_csv' %}">Download Prices</a>
 
     <p>
-        
         Products: {{ products_count }}
         In stock: {{ in_stock_count }}
     </p>
 
     <p>Cheapest: {{ cheapest.name }} - {{ cheapest.price }} uah</p>
 
-
     <p>{{ categories|length|ukr_plural:"категорія,категорії,категорій" }}</p>
 
-    <ul>
-        {% for category in categories %}
-            <li>
+    <div class="category-list">
+    {% for category in categories %}
+        <div class="category-item">
+
+            {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
+            {% else %}
+                <img src="{% static 'catalog/images/noimg.jpeg' %}" alt="No image">
+            {% endif %}
+
+            <h3>
                 <a href="{% url 'catalog:category' category_slug=category.slug %}">
                     {{ category.name }}
                 </a>
-            </li>
-        {% empty %}
-            <li>Категорій поки немає.</li>
-        {% endfor %}
-    </ul>
+            </h3>
+
+        </div>
+    {% empty %}
+        <p>No categories available.</p>
+    {% endfor %}
+    </div>
 
 {% endblock %}

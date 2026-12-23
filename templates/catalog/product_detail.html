@@ -1,0 +1,15 @@
+<h1>{{product.name}}</h1>
+
+{% if product.in_stock %}
+    <span>є в наявності</span>
+{% else %}
+    <span>є в наявності</span>
+{% endif %}
+
+
+<p>Ціна: {{product.price}}</p>
+<div>
+    {{product.description|safe}}
+</div>
+
+<a href="{% url 'catalog:product_reviews' product.id %}">Відгуки</a>

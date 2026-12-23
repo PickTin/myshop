@@ -4,11 +4,6 @@ from . import views
 
 app_name="catalog"
 
-product_patterns = [
-    path('', views.product_detail, name="product_detail"),
-    path('reviews/', views.product_reviews, name="product_reviews"),
-]
-
 urlpatterns = [
     path('api/v1/', include('catalog.api_urls')),
 
@@ -30,8 +25,6 @@ urlpatterns = [
 
       
     path('products/', views.product_list, name="products"),
-    path('products/<int:product_id>/', include(product_patterns)),
-
     path("category/<slug:category_slug>/", views.category, name="category"),
     path('checkout/', views.checkout, name="checkout"),
 ]

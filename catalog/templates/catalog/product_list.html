@@ -5,16 +5,16 @@
 {% block content %}
 <h1>Product Catalog</h1>
 
-<form method="get">
-    <input
-        type="text"
-        name="q"
-        placeholder="Search products..."
-        value="{{ q }}"
-    >
+<form method="get" class="product-search">
+    <div>
+        {{ form.q.label_tag }}
+        {{ form.q }}
+        {{ form.q.errors }}
+    </div>
+
     <button type="submit">Search</button>
 
-    {% if q %}
+    {% if form.is_bound %}
         <a href="{% url 'catalog:products' %}">Clear</a>
     {% endif %}
 </form>

@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Оформлення замовлення</title>
+</head>
+<body>
+
+    <h1>Оформлення замовлення</h1>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+        <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        <div>
+            {{ field.label_tag }}
+            {{ field }}
+
+        </div>
+    {% endfor %}
+    <button>Надіслати</button>
+    </form>
+    {% if success %}
+        <p style="color: green;">{{ success }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Повне ім'я:</label>
+        <input
+            type="text"
+            name="name"
+            value="{{ name }}"
+            required
+        >
+        <br>
+
+        <label>Телефон:</label>
+        <br>
+        <label>Передзвонимо</label>
+        <br>
+        <input
+            type="tel"
+            name="phone"
+            placeholder="+380XXXXXXXXX"
+            value="{{ phone }}"
+            pattern="\+380[0-9]{9}"
+            required
+        >
+        <br>
+
+        <label>Спосіб доставки:</label>
+        <select name="delivery">
+            <option value="nova_poshta"
+                {% if delivery == "nova_poshta" %}selected{% endif %}>
+                Нова Пошта
+            </option>
+            <option value="ukrposhta"
+                {% if delivery == "ukrposhta" %}selected{% endif %}>
+                Укрпошта
+            </option>
+            <option value="courier"
+                {% if delivery == "courier" %}selected{% endif %}>
+                Кур'єр
+            </option>
+        </select>
+        <br>
+
+        <label>Адреса доставки:</label>
+        <input
+            type="text"
+            name="address"
+            placeholder="Вулиця, будинок, квартира"
+            value="{{ address }}"
+            required
+        >
+        <br>
+
+        <label>Спосіб оплати:</label>
+        <select name="payment">
+            <option value="online"
+                {% if payment == "online" %}selected{% endif %}>
+                Карткою онлайн
+            </option>
+            <option value="cash"
+                {% if payment == "cash" %}selected{% endif %}>
+                При отриманні
+            </option>
+        </select>
+        <br>
+
+        <label>
+            Не передзвонювати:
+            <input
+                type="checkbox"
+                name="no_callback"
+                {% if no_callback %}checked{% endif %}
+            >
+        </label>
+        <br>
+
+        <label>
+            Я погоджуюсь на обробку персональних даних:
+            <input type="checkbox" name="agreement" required>
+        </label>
+        <br>
+
+        <button type="submit">Оформити замовлення</button>
+    </form>
+
+</body>
+</html>

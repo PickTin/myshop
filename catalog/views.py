@@ -1,15 +1,14 @@
-
 import csv
 from html import escape
-from urllib.parse import quote, unquote
+from urllib.parse import unquote
 
 from django.middleware.csrf import get_token
 from django.http import HttpResponse, JsonResponse, Http404
-from catalog.data import CATEGORIES, PRODUCTS
 from django.shortcuts import render
-from catalog.models import Category, Product, Review
-from .models import Product
 
+from catalog.data import CATEGORIES, PRODUCTS
+from catalog.models import Category, Product, Review
+from catalog.forms import SearchForm, FeedbackForm
 REVIEWS = {
     1: [
         ("Андрій", 5, "Камера супер, батарея тримає два дні"),
@@ -56,19 +55,51 @@ def delivery(request):
 
 
 def product_list(request):
-    q = request.GET.get("q", "").strip()
+    form = SearchForm(request.GET or None)
 
     products = Product.objects.all()
 
-    if q:
-        products = products.filter(name__icontains=q)
+    if form.is_valid():
+        data = form.cleaned_data
+
+        q = data.get("q")
+        categories = data.get("category")
+        min_price = data.get("min_price")
+        max_price = data.get("max_price")
+        in_stock = data.get("in_stock")
+        sort = data.get("sort")
+        order = data.get("order")
+
+        if q:
+            products = products.filter(name__icontains=q)
+
+        if categories:
+            products = products.filter(category__slug__in=categories)
+
+        if min_price is not None:
+            products = products.filter(price__gte=min_price)
+
+        if max_price is not None:
+            products = products.filter(price__lte=max_price)
+
+        if in_stock:
+            products = products.filter(in_stock=True)
+
+        if sort == "name":
+            products = products.order_by("name")
+        else:
+            products = products.order_by("price")
+
+        if order == "desc":
+            products = products.reverse()
 
     return render(
         request,
         "catalog/product_list.html",
         {
             "products": products,
-            "q": q,
+            "form": form,
+            "q": form.data.get("q", "") if form.is_bound else "",
         }
     )
 
@@ -76,49 +107,69 @@ def request_info(request):
     return HttpResponse(f"{request.method}, {request.path}, {request.get_full_path()}")
 
 
-# /search/?q=jbl&category=phones&category=audio&max_price=10000&sort=price
 def search(request):
-    q = request.GET.get("q", "").strip()
-    categories = request.GET.getlist("category")
-    max_price = request.GET.get("max_price")
-    min_price = request.GET.get("min_price")
-    in_stock = request.GET.get("in_stock")
-    sort = request.GET.get("sort", "price")
-    order = request.GET.get("order", "asc")
-
+    form = SearchForm(request.GET or None)
     results = PRODUCTS
 
-    if q:
-        results = [p for p in results if q.lower() in p["name"].lower()]
+    if form.is_valid():
+        data = form.cleaned_data
 
-    if categories:
-        results = [p for p in results if p["category"] in categories]
+        q = data.get("q")
+        categories = data.get("category")
+        min_price = data.get("min_price")
+        max_price = data.get("max_price")
+        in_stock = data.get("in_stock")
+        sort = data.get("sort")
+        order = data.get("order")
 
-    if max_price:
-        results = [p for p in results if p["price"] <= int(max_price)]
+        if q:
+            results = [
+                p for p in results
+                if q.lower() in p["name"].lower()
+            ]
 
-    if min_price:
-        results = [p for p in results if p["price"] >= int(min_price)]
+        if categories:
+            results = [
+                p for p in results
+                if p["category"] in categories
+            ]
 
-    if in_stock == "1":
-        results = [p for p in results if p["in_stock"] == True]
+        if min_price is not None:
+            results = [
+                p for p in results
+                if p["price"] >= min_price
+            ]
 
-    if sort == "name":
-        results = sorted(results, key=lambda p: p["name"])
-    else:
-        results = sorted(results, key=lambda p: p["price"])
+        if max_price is not None:
+            results = [
+                p for p in results
+                if p["price"] <= max_price
+            ]
 
-    if order == "desc":
-        results.reverse()
+        if in_stock:
+            results = [
+                p for p in results
+                if p["in_stock"]
+            ]
 
-    items = ""
-    for p in results:
-        items += f"<li>{p['name']} - {p['price']} uah</li>"
+        if sort == "name":
+            results = sorted(results, key=lambda p: p["name"])
+        else:
+            results = sorted(results, key=lambda p: p["price"])
 
-    return HttpResponse(
-        f"<h1>Catalog</h1> <p>Search query: {escape(q)}</p> <ul>{items}</ul>"
+        if order == "desc":
+            results.reverse()
+
+    items = "".join(
+        f"<li>{escape(p['name'])} - {p['price']} грн</li>"
+        for p in results
     )
 
+    return HttpResponse(
+        f"<h1>Catalog</h1>"
+        f"<p>Search query: {escape(form.data.get('q', '') if form.is_bound else '')}</p>"
+        f"<ul>{items}</ul>"
+    )
 
 def feedback(request):
     if request.method == "POST":
@@ -201,33 +252,6 @@ def get_product_or_404(product_id):
         if p["id"] == product_id:
             return p
     raise Http404(f"Товар {product_id} не знайдено")
-
-
-def product_detail(request, product_id):
-    product = get_product_or_404(product_id)
-
-    return HttpResponse(
-        f"<h1>{product['name']}</h1>"
-        f"<p>Ціна: {product['price']}</p>"
-    )
-
-
-# products/1/reviews
-def product_reviews(request, product_id):
-    product = get_product_or_404(product_id)
-    reviews = REVIEWS.get(product_id, [])
-
-    if not reviews:
-        return HttpResponse("Відгуків поки немає")
-
-    items = "".join(
-        f"<li>{author}: {stars} stars - {text}</li>"
-        for author, stars, text in reviews
-    )
-
-    return HttpResponse(
-        f"<h1>Відгуки про {product['name']}</h1><ul>{items}</ul>"
-    )
 
 
 def product_detail(request, product_id):

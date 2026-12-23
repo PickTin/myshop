@@ -1,0 +1,48 @@
+{% extends "catalog/base.html" %}
+{% load catalog_extras %}
+{% load static %}
+
+{% block title %}Marketplace{% endblock %}
+
+{% block content %}
+
+    <img src="{% static 'catalog/images/logo.png' %}" alt="MyShop Logo" width="200">
+
+    <h1>Welcome to the Catalog</h1>
+
+    <p>This is the home page of the catalog.</p>
+
+    <a href="{% url 'catalog:price_csv' %}">Download Prices</a>
+
+    <p>
+        Products: {{ products_count }}
+        In stock: {{ in_stock_count }}
+    </p>
+
+    <p>Cheapest: {{ cheapest.name }} - {{ cheapest.price }} uah</p>
+
+    <p>{{ categories|length|ukr_plural:"категорія,категорії,категорій" }}</p>
+
+    <div class="category-list">
+    {% for category in categories %}
+        <div class="category-item">
+
+            {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
+            {% else %}
+                <img src="{% static 'catalog/images/noimg.jpeg' %}" alt="No image">
+            {% endif %}
+
+            <h3>
+                <a href="{% url 'catalog:category' category_slug=category.slug %}">
+                    {{ category.name }}
+                </a>
+            </h3>
+
+        </div>
+    {% empty %}
+        <p>No categories available.</p>
+    {% endfor %}
+    </div>
+
+{% endblock %}
